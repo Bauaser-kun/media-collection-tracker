@@ -1,3 +1,5 @@
+This is also opportunity to me to finaly learn agentic codic so if this thing starts to behave weirdly I will at least see what vibe coding falls off :) So kind of private usage project with AI sandbox. 
+
 # Media Collection Tracker
 
 A personal application for organizing a media collection, starting with anime. The goal is to replace spreadsheet-based tracking with a searchable collection, series relationships, and useful release notifications.
@@ -27,4 +29,6 @@ Before implementation, select a supported Java LTS version, Spring Boot version,
 
 ## Working with coding agents
 
-See [`.github/copilot-instructions.md`](.github/copilot-instructions.md) for shared project context and implementation guidelines. No agent or skill definitions have been created.
+See [`.github/copilot-instructions.md`](.github/copilot-instructions.md) for shared project context, implementation guidelines, and the required backup policy.
+
+The VS Code agent profiles in [`.github/agents/`](.github/agents/) define the Developer → Tester workflow coordinated by Manager. No skill definitions have been created.

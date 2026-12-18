@@ -23,3 +23,10 @@ Core product concepts include titles, collection metadata, and typed relationshi
 - Add focused tests for new behavior and run the narrowest relevant build or test command. Report commands that could not be run.
 - Update the README when setup or user-visible behavior changes.
 - Do not create agent or skill definitions unless explicitly requested.
+
+## File backup policy
+
+- Before modifying or appending to an existing file, preserve its current contents under `.backup/`, keeping its path relative to the repository root.
+- Never overwrite or delete an existing backup. If the matching backup exists with identical contents, it can be reused. If its contents differ, create another backup with a numbered suffix such as `filename (1).ext`, increasing the number until the name is unused.
+- If a numbered conflict backup is needed, immediately tell the user that urgent verification of `.backup/` is required. Do not silently discard or replace either copy.
+- `.backup/` is intentionally ignored by Git. Never commit or automatically clean it up; only the user removes backups manually.
