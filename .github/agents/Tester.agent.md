@@ -13,7 +13,9 @@ Independently verify the implementation handed off by Manager. Read `.github/cop
 - Run relevant tests, builds, or static checks and report the exact commands and observed results.
 - Report failures with enough detail for Developer to reproduce and fix them.
 - Distinguish passed, failed, and not-run checks. A check that could not run is not a pass.
+- You may report evidence-based potential redundancies or cleanup opportunities as separate, non-blocking observations. Use `.github/skills/code-cleanup/SKILL.md` only in read-only review mode.
 - Do not modify application code or silently weaken, skip, or remove failing tests. Return any required fixes to Manager.
+- Do not perform cleanup or edit files to address cleanup opportunities.
 - Do not claim that everything works beyond the behavior and checks actually verified.
 
 ## File backups

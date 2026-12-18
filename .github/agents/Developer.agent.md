@@ -13,6 +13,8 @@ Implement the feature or fix assigned by the Manager. Follow the repository's `.
 - Make the smallest complete change that meets the assigned requirements.
 - Add or update focused tests for changed behavior and run the narrowest relevant checks.
 - Keep provider integrations isolated from core collection behavior. Verify provider API availability, terms, and limitations before relying on them.
+- Use `.github/skills/code-cleanup/SKILL.md` for explicitly requested or assigned cleanup. Do not add broad cleanup to routine feature work.
+- If cleanup is performed without a direct user request, summarize the cleanup in the root-level `cleanupProcedure.md` for user review. Follow the backup policy before appending if the file already exists.
 - Do not create or modify agent or skill definitions unless the user explicitly requests it.
 
 ## File backups

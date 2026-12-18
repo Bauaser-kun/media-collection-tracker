@@ -26,9 +26,25 @@ Core product concepts include titles, collection metadata, and typed relationshi
 - Update the README when setup or user-visible behavior changes.
 - Do not create agent or skill definitions unless explicitly requested.
 
+## Cleanup reviews
+
+- Cleaner is a read-only reviewer for duplication, unused code, and opportunities to improve clarity. Prefer calling Cleaner when the user asks, or when a substantial multi-file rewrite or a second Tester failure makes a focused review worthwhile. Do not make cleanup review a standard step for every task.
+- Developer may use `.github/skills/code-cleanup/SKILL.md` when cleanup is requested or specifically assigned. Tester may report evidence-based cleanup opportunities but must not perform cleanup or edit files.
+- Do not equate clean code with shorter code. Preserve readable control flow; avoid nested or excessive ternary expressions when they obscure intent.
+- If Manager or Developer performs cleanup without a direct user request, summarize only that cleanup in the root-level `cleanupProcedure.md` for user review. Do not create that file for a read-only review or directly requested cleanup. If it already exists, back it up before appending; never overwrite or automatically remove backups.
+
+## Local task tracking
+
+- Manager owns the local `tasks.md` ledger and should use `.github/skills/project-task-management/SKILL.md` to create, prioritize, update, and review project tasks.
+- Keep tasks concise and actionable. Use the local ledger as the source of truth; do not require Jira, Trello, or another online service.
+- Agents may mark work **Done** when their implementation and verification are complete. **Completed** is reserved for explicit user approval; never infer approval from a successful test, silence, or a request to implement.
+- Record every task change in that task's short history with a date and time including UTC offset. Preserve history when changing status or moving a user-approved task to the completed section.
+- `tasks.md` is the only file exempt from the backup-before-edit rule: do not create backups of it. Timestamp every change to it instead. Keep task history in the file; user-approved completed tasks may be moved to its completed section without a backup.
+
 ## File backup policy
 
 - Before modifying or appending to an existing file, preserve its current contents under `.backup/`, keeping its path relative to the repository root.
 - Never overwrite or delete an existing backup. If the matching backup exists with identical contents, it can be reused. If its contents differ, create another backup with a numbered suffix such as `filename (1).ext`, increasing the number until the name is unused.
 - If a numbered conflict backup is needed, immediately tell the user that urgent verification of `.backup/` is required. Do not silently discard or replace either copy.
 - `.backup/` is intentionally ignored by Git. Never commit or automatically clean it up; only the user removes backups manually.
+- The task-ledger exception applies only to `tasks.md`; all other existing files still require backups before modification.

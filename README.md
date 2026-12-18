@@ -31,6 +31,8 @@ Before implementation, select a supported Java LTS version, Spring Boot version,
 
 See [`.github/copilot-instructions.md`](.github/copilot-instructions.md) for shared project context, implementation guidelines, and the required backup policy.
 
-The VS Code agent profiles in [`.github/agents/`](.github/agents/) define the Developer → Tester workflow coordinated by Manager. Development-only skills in [`.github/skills/`](.github/skills/) guide collection imports and scheduled provider-check work; they are not application features and do not add AI to the running application.
+The VS Code agent profiles in [`.github/agents/`](.github/agents/) define the Developer → Tester workflow coordinated by Manager, with Cleaner available for optional read-only cleanup reviews. Development-only skills in [`.github/skills/`](.github/skills/) guide collection imports, scheduled provider checks, code cleanup, and local task management; they are not application features and do not add AI to the running application.
 
 See the [database schema draft](docs/database-schema-draft.md) and its companion [PostgreSQL DDL draft](docs/database-schema-draft.sql). These are design artifacts, not production migrations.
+
+Project work is tracked locally in [`tasks.md`](tasks.md). Agents may mark verified work **Done**, but **Completed** requires explicit user approval.
