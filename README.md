@@ -1,0 +1,30 @@
+# Media Collection Tracker
+
+A personal application for organizing a media collection, starting with anime. The goal is to replace spreadsheet-based tracking with a searchable collection, series relationships, and useful release notifications.
+
+## Project direction
+
+The initial technology direction is Java with Spring Boot, server-rendered pages, and PostgreSQL:
+
+- **Java and Spring Boot** keep the application in one primary language and provide a mature foundation for REST integrations.
+- **Thymeleaf** can provide a straightforward web UI without requiring a separate JavaScript application.
+- **PostgreSQL** is a good fit for a growing collection and relationships between titles, entries, and services. The expected volume does not require a more complex database.
+
+This is a proposed starting point, not an implemented or finalized architecture. Confirm choices and provider capabilities before building integrations.
+
+## Intended capabilities
+
+- Track titles and collection details, including relationships such as sequel, prequel, and spin-off.
+- Import an initial collection of more than 1,000 entries and support ongoing additions and edits.
+- Integrate with available REST APIs to find release information and, where supported, notify about new episodes on services such as Netflix, ADN, and HBO Max.
+- Keep provider-specific behavior isolated so unavailable APIs or changing service coverage do not compromise collection management.
+
+## Getting started
+
+This repository currently contains project guidance only; application code and build configuration have not been generated yet.
+
+Before implementation, select a supported Java LTS version, Spring Boot version, database setup, and notification mechanism. Keep provider credentials out of source control and document any manual setup required for local development.
+
+## Working with coding agents
+
+See [`.github/copilot-instructions.md`](.github/copilot-instructions.md) for shared project context and implementation guidelines. No agent or skill definitions have been created.
