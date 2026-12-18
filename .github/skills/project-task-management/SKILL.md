@@ -12,7 +12,7 @@ Use this skill as Manager to create, prioritize, update, and review project task
 - Treat `tasks.md` as the single source of truth for active and completed project tasks. Read it before adding or updating tasks.
 - Keep each task short and actionable: stable ID, concise title, current status, next step or acceptance outcome, and compact change history.
 - Create tasks for distinct outcomes with clear deliverables. Do not split a small request into many tasks or create speculative backlog items that the user did not ask for and the project evidence does not justify.
-- Use a small status vocabulary: `Proposed`, `Ready`, `In progress`, `Blocked`, `Done`, and `Completed`.
+- Use a small status vocabulary: `Proposed`, `Planned`, `Ready`, `In progress`, `Blocked`, `Done`, `Abandoned` and `Completed`.
 - **Done** means the agent considers the task work finished; feature implementation tasks should normally have passed Tester verification before Manager marks them Done.
 - **Completed** is reserved for explicit user authorization. Never set this status based on Developer/Tester results, implied acceptance, silence, or Manager judgment alone. A direct user instruction to complete a task or explicitly mark its ID(s) Completed is authorization.
 - After explicit user approval, Manager may change the status to Completed and move the task into `## Completed (user-approved)`, preserving its history.

@@ -1,58 +1,75 @@
 # Database schema draft
 
-This is a domain and PostgreSQL design draft based on the provided archive and seasonal-watchlist descriptions and the trimmed local samples. It is not a migration to run. Confirm the open questions below before implementing production migrations.
+This design draft incorporates the user's answers about chronology, storage, seasons, data sources, and check triggers. It is not a production migration. Keep unresolved choices marked as planned in [the task ledger](../tasks.md).
 
-The running application is intended to be ordinary Java/Spring code with database-backed scheduled and manual work. The development skills in `.github/skills/` are instructions for coding agents only; no AI is needed by the application.
+The running application must work without AI. Agents may help develop the software, but imports, MyAnimeList (MAL) synchronization, archive checks, and notifications use deterministic application code.
 
-## Design principles
+## Confirmed domain rules
 
-- Use generated database IDs. `Indeks` is an alphabetical browsing aid and is not an identity key.
-- Separate a series/group from the media entries belonging to it. An entry title may be blank in the source.
-- Separate a continuity (the new `Chronologia 1` concept) from an exact sortable position within it (`Chronologia 2`).
-- Store typed relationships separately from chronology: two entries sharing a continuity does not by itself prove a sequel, prequel, or spin-off relationship.
-- Keep the legacy chronology strings for review instead of guessing how to translate them.
-- Retain rejected seasonal decisions in storage; hide them from the active list by querying their decision/status, not by deleting them.
-- Keep local collection ownership, copy format/quality, and changing streaming availability as distinct data.
-- Keep any generated in-app alert deduplicated and traceable to the related entries and prior seasonal decision.
+- `Indeks` is an alphabetical browsing aid, not an ID. The application assigns stable IDs.
+- A `media_group` (the spreadsheet's `Seria`) contains entries; an entry title can be blank. Users can manually edit archive and current/watchlist data through the UI.
+- `Chronologia 1` is an integer identifying a continuity within a series, not an episode order. Each entry belongs to exactly one continuity. If a title seems to fit multiple continuities, the user will choose, duplicate it manually, or decide the overall continuity.
+- `Chronologia 2` is an exact decimal position within that continuity. A decimal value sorts immediately before the whole-number episode it predates (for example, `85.2` before `86`). The user decides placement for overlapping stories.
+- Typed relationships (sequel, prequel, spin-off, remake, etc.) are separate from continuity and position.
+- `Mam` and `Z` counts are per entry. Store one preferred/vital copy or storage description; put secondary storage details in its comment.
+- Seasonal keys use year plus one of `WINTER`, `SPRING`, `SUMMER`, `FALL`, covering January–March, April–June, July–September, and October–December.
+- Seasonal decision values are exactly `TAK`, `NIE`, `4ep`, or blank. `4ep` is never set automatically. When adding a related entry, the app may premark `TAK`/`NIE` from archive data under rules to be finalized; absent or contradictory matches default to blank.
+- Current/watchlist shows current-season entries plus unwatched/undecided entries from previous seasons. Entries spanning multiple seasons remain visible until the user changes their status. Nothing is automatically archived; archive is a deliberate user action.
+- Archive contains all manually archived data, including `NIE` decisions. Rejected entries are hidden from the normal archive overview and can be shown with a checkbox.
+- Initial metadata sources are MAL and manual user input. At startup, current/watchlist synchronization runs in the background. It detects changed MAL fields (such as end date, episode count, alternative titles, and relationships), highlights changes, and discovers entries. Archive synchronization is manual and can target all entries, one series, or one entry.
+- Reconciliation: a MAL entry absent from current/watchlist is checked against archive data. A related archived `NIE` can seed a new current/watchlist entry with decision `NIE`; otherwise a newly discovered entry is added to current/watchlist with a blank decision. New entries are never automatically archived. No automatic archive occurs for accepted or rejected entries.
+- MAL responses and user edits are the current metadata sources. Treat a value as current until a later MAL response or user edit replaces it; no time-based expiry is specified. Preserve source observations and user overrides so changes can be shown rather than silently losing manual edits. New sources may have different payloads; normalize them behind source-specific adapters.
+
+## Two main screens
+
+### Current / watchlist
+
+Show this season and unwatched or undecided entries carried forward from earlier seasons. On every application startup, start a bounded background MAL sync while the user can browse. Show changed fields and highlight new entries. Apply the agreed discovery behavior above; do not move entries into the archive automatically. Exact UI layout and detailed rules for matching related archive entries remain planned.
+
+### Archive
+
+Allow users to browse and manually edit archived entries. Hide `NIE` entries in the default overview, with a checkbox to include them. Archive/MAL checks are user-triggered and can cover the whole archive, a series, or one entry. A check may find new episodes within an existing entry; it must report differences without confusing a failed check with unchanged or unavailable data.
 
 ## Proposed tables
 
 | Table | Purpose |
 |---|---|
-| `media_group` | The `Seria`/series grouping, with a generated ID and display name. |
-| `media_entry` | One title/season/movie/OVA/etc. within a group; `entry_title` is nullable to preserve blank-title rows. |
-| `continuity` | A numbered or named timeline within a group, corresponding to the new `Chronologia 1` usage. |
-| `timeline_placement` | Places an entry in a continuity at an exact `NUMERIC` position; optional raw label holds unresolved source notation. |
-| `classification`, `entry_classification` | Reusable overlapping format/attribute tags such as TV, movie, special, spin-off, remake, adult, and streaming original. |
-| `entry_relationship` | Explicit directed relationships. `source_entry_id` is the entry described by the relation: for example, source `SEQUEL_OF` target means the source is a sequel of the target. |
-| `collection_record` | Counts owned versus known total, with an explicit unit so the model can later cover films as well as episodes. |
-| `collection_copy` | Storage/copy medium, location, quality, comments, and optional subtitles/dubbing/voice-over facts for a copy. |
-| `watch_season` | A season key such as year plus season/cour. |
-| `seasonal_watch` | The entry's decision for a season, lifecycle state, selected group, and retained episode-rating tokens. |
-| `streaming_provider` | A provider/service registry. |
-| `availability_observation` | Append-only provider/region/status observations with source and check time. A failed check is recorded in run history, not as unavailable. |
-| `provider_check_run` | Startup, scheduled, and manual run history, including partial/failure results. |
-| `user_alert` | Persistent, deduplicated in-app alerts such as a new related entry after a rejected watch decision. For `RELATED_ENTRY_AFTER_REJECTION`, the subject is the newly found entry and the related entry is the rejected original. |
-| `import_batch`, `import_source_row` | Optional import staging and provenance so source rows and unresolved mappings can be reviewed without silently discarding data. |
+| `media_group` | Series/franchise display name corresponding to `Seria`. |
+| `continuity` | Integer chronology identifier within one group; numbers distinguish main, spin-off, and remake continuities. |
+| `media_entry` | One media entry with nullable title, exactly one group/continuity, and an exact decimal position. |
+| `archive_entry` | Explicit manual archive membership; never created automatically by watching or decision status. |
+| `classification`, `entry_classification` | Candidate format and attribute labels; final taxonomy and color rules are planned. |
+| `entry_relationship` | Explicit directed relationships, independent of chronology. |
+| `collection_record` | Per-entry owned/known counts and one preferred copy/storage description, quality, and comments. |
+| `watch_season`, `seasonal_watch` | Season and per-entry decision/group/rating tokens; decision constrained to the four source values. |
+| `entry_external_reference`, `entry_source_snapshot` | MAL identifiers and timestamped source payload snapshots for detecting changes and supporting future sources. Exact override/merge policy is planned. |
+| `streaming_provider`, `availability_observation` | Separate, region-specific streaming evidence; MAL metadata is not streaming availability. |
+| `provider_check_run` | Observable app-start or manual check history, including failures and partial results. |
+| `user_alert` | Deduplicated alerts for new entries or changed MAL data. |
+| `import_batch`, `import_source_row` | Previewable imports and provenance for unresolved legacy source values. |
 
-## Source mapping notes
+## Source mapping
 
-- **Unified archive rows:** map `Seria` to `media_group`, `Tytuł` to `media_entry.entry_title`, the new first chronology value to `continuity`, and the second to exact position. `Mam` / `Z` map to owned / known-total counts. `Dysk`, quality, and comments map to copy details.
-- **Legacy anime tabs:** the samples contain different headers and notation, including one chronology column, type-like labels (`m1`, `s1`, `OVA`, `ONA`), unknown values, and strings that combine a branch/season with an episode position. Preserve the original value and require a reviewed mapping; do not treat the whole workbook as one consistent format.
-- **Film archive:** it already has separate chronology columns and audio/subtitle flags. Keep the flags optional on copy details so anime rows without them remain valid. The film workbook has not yet been unified; confirm its eventual format before defining a final importer.
-- **Seasonal list:** store decisions such as `TAK`, `NIE`, and `4ep` as explicit decision codes, while lifecycle status distinguishes active, watching, and completed entries. Keep the first-three-episode ratings as source tokens rather than requiring numeric interpretation. Keep the chosen translation/release group on the seasonal record.
-- **Availability:** record Poland as a region-specific observation. Preserve provider and check time so “available now” can be derived from recent evidence without confusing missing data with unavailability.
+- **Unified archive:** `Seria` → `media_group`; `Tytuł` → nullable entry title; integer `Chronologia 1` → continuity; decimal `Chronologia 2` → exact position; `Mam`/`Z` → per-entry counts; `Dysk`, quality, and comments → preferred copy/storage details.
+- **Legacy anime tabs:** headers and chronology vary. Values such as `2.0 EP 086.6`, `m1`, `s1`, `OVA`, `ONA`, and `???` are not safely convertible by guesswork. Preserve raw rows in import staging and request review for ambiguous values.
+- **Films:** keep optional subtitles, dubbing, and voice-over facts. The workbook is not yet unified; confirm its later format during import planning.
+- **Seasonal Word table:** preserve ratings as text tokens (including the current `+`/`-` ordering convention if retained), decision codes, and selected translation/release group. Repeated plus/minus grading can be simplified if needed; that is not a requirement for the database shape.
 
-## Questions before production migrations
+## Deferred design question: classifications and colors
 
-1. What exact codes and display names should continuity numbers have? Can one entry appear in more than one continuity?
-2. Are fractional positions always sortable decimal labels, or are there ranges/multi-episode placements that need a richer representation?
-3. Should owned counts be tracked once per entry or split by copy/storage location? The draft keeps the aggregate count separate from individual copies.
-4. What seasonal year/cour naming and lifecycle statuses should be supported? Is `4ep` a temporary decision that later becomes `TAK`/`NIE`?
-5. Which classifications are entry formats versus attributes, and can these be customized?
-6. Which provider sources are supported, and what freshness window makes a Polish availability observation “current”?
-7. Does an automatic check run once when the application process starts, whenever the UI is opened, or both? How should a check be rate-limited across repeated opens?
+“Classification” means labels used to describe an entry in the UI. The distinction to decide is whether a label describes the **format** or an **overlapping attribute**:
 
-## PostgreSQL DDL
+- Candidate formats: TV series, one-shot movie, OVA, special, ONA.
+- Candidate attributes: spin-off, remake, hentai, streaming-service original.
 
-See [database-schema-draft.sql](./database-schema-draft.sql) for a non-production DDL sketch of the proposed tables and constraints.
+For example, one entry could be a TV series, a remake, and a streaming original at the same time. Decide which labels are exclusive, which can overlap, whether “one-shot” is a movie format or a separate tag, and how colors should work when several labels apply (one primary color, multiple badges/colors, or another rule). See task T-002.
+
+## Planned schema decisions
+
+- Exact MAL field mapping, change-review/override behavior, and how future source payloads are normalized.
+- Watch-progress states needed to identify previous-season unwatched entries.
+- Exact rules for deciding which archived relationships may prefill a new entry with `TAK` or `NIE`, including contradictory relationships.
+- Final classification vocabulary and color behavior.
+- Future streaming-availability sources and their supported Poland coverage; do not assume that a service offers an appropriate API.
+
+See [database-schema-draft.sql](./database-schema-draft.sql) for the corresponding non-production PostgreSQL DDL sketch.

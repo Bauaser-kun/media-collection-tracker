@@ -4,7 +4,9 @@
 
 This is a personal media collection tracker, initially focused on anime. It should help replace manual Word/Excel tracking and website checks. The anticipated collection starts above 1,000 entries and will grow over time.
 
-Core product concepts include titles, collection metadata, and typed relationships between titles (for example sequel, prequel, or spin-off). Future release notifications may use REST APIs or other supported integrations for streaming and anime services. Do not assume a provider offers a public API, permits a particular integration, or has reliable coverage; verify capabilities and terms before implementing one.
+Core product concepts include titles, collection metadata, and typed relationships between titles (for example sequel, prequel, or spin-off). The application has two main views: a current/watchlist and an archive. Users can manually edit either view; archiving is always a user action, never an automatic consequence of a title being watched or rejected.
+
+Initially, MyAnimeList (MAL) and user edits are the metadata sources. A current/watchlist sync runs in the background on every application startup and surfaces newly found entries and changes to tracked MAL data. New entries are added to the current/watchlist, never automatically to the archive. If a matching archived entry was rejected (`NIE`), the new current entry can be premarked `NIE` while remaining visible for user review. Archive checks are manual and can target all entries, one series, or one entry. Verify external source capabilities and terms before implementation; do not assume public APIs or complete coverage.
 
 ## Technology direction
 
@@ -13,7 +15,9 @@ Core product concepts include titles, collection metadata, and typed relationshi
 - Prefer PostgreSQL for persistent collection data and relationships. Do not use flat JSON files as the primary store for the growing, editable collection.
 - These are project defaults, not a substitute for confirming versions, deployment, and integration choices before implementation.
 - The running application must work without AI access. Use deterministic application code for imports, provider checks, scheduled tasks, and notifications; do not make runtime behavior depend on an LLM or coding agent.
-- Provider checks may run on application startup, on a schedule, or by explicit user action. Keep them observable, bounded, and independent of the UI request path; confirm the intended meaning of "app open" before implementing it.
+- Current/watchlist startup checks run in the background while the user can browse. Archive checks run only by explicit user action. Keep checks observable, bounded, and independent of the UI request path.
+- Track source observations and user edits so source differences can be highlighted without silently overwriting manual changes. Keep source-specific payloads isolated to allow future providers with different data formats.
+- Seasonal watch decisions are limited to `TAK`, `NIE`, `4ep`, or blank. Never set `4ep` automatically; preserve rejected entries and allow users to show them in the archive.
 
 ## Engineering guidance
 
