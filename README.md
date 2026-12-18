@@ -23,9 +23,28 @@ This is a proposed starting point, not an implemented or finalized architecture.
 
 ## Getting started
 
-This repository currently contains project guidance only; application code and build configuration have not been generated yet.
+The initial Spring Boot application and isolated MyAnimeList seasonal-anime client are in place. The project targets Java 21 and Spring Boot 3.5.16; no database, persistence, UI, or startup fetch runner is included yet.
 
-Before implementation, select a supported Java LTS version, Spring Boot version, database setup, and notification mechanism. Keep provider credentials out of source control and document any manual setup required for local development.
+### Build and test
+
+The Maven wrapper uses the Maven version declared in `.mvn/wrapper/maven-wrapper.properties`; no global Maven installation is needed:
+
+```powershell
+.\mvnw.cmd test
+```
+
+### MAL client configuration
+
+Obtain a MAL API client ID and set it in the environment. Do not put credentials in source files or commit them:
+
+```powershell
+$env:MAL_CLIENT_ID = "your-client-id"
+.\mvnw.cmd spring-boot:run
+```
+
+The application fails at startup with a clear configuration error when `MAL_CLIENT_ID` is missing. The MAL adapter sends it in `X-MAL-CLIENT-ID`, uses bounded connection/read timeouts, and requests public seasonal anime data from the official API v2 endpoint. It resolves the calendar season in `Europe/Warsaw` and requests the explicit `/anime/season/{year}/{season}` path (not the website's changing `/anime/season` alias); for example, December 18, 2026 resolves to `2026/fall`. Pagination is followed using the documented `paging.next` signal while page offsets are advanced locally. Each retrieval is capped at 10 requests (up to 5,000 entries using MAL's 500-item page maximum); if MAL signals more data beyond that cap, retrieval fails visibly instead of returning a partial list.
+
+MAL API availability, client-ID requirements, and data usage are subject to [MAL's API documentation](https://myanimelist.net/apiconfig/references/api/v2) and [Terms of Use](https://myanimelist.net/about/terms_of_use). This integration is intended for the project's personal, noncommercial use. It does not scrape MAL HTML. No live MAL requests are made by tests.
 
 ## Working with coding agents
 
