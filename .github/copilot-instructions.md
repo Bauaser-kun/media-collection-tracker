@@ -12,6 +12,8 @@ Core product concepts include titles, collection metadata, and typed relationshi
 - Prefer server-rendered Thymeleaf pages for a simple UI before introducing a separate JavaScript frontend.
 - Prefer PostgreSQL for persistent collection data and relationships. Do not use flat JSON files as the primary store for the growing, editable collection.
 - These are project defaults, not a substitute for confirming versions, deployment, and integration choices before implementation.
+- The running application must work without AI access. Use deterministic application code for imports, provider checks, scheduled tasks, and notifications; do not make runtime behavior depend on an LLM or coding agent.
+- Provider checks may run on application startup, on a schedule, or by explicit user action. Keep them observable, bounded, and independent of the UI request path; confirm the intended meaning of "app open" before implementing it.
 
 ## Engineering guidance
 

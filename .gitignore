@@ -12,6 +12,7 @@ hs_err_pid*
 
 # Manual backups
 /.backup/
+/.sample/
 
 # IDE and editor files
 /.idea/
