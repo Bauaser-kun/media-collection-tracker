@@ -21,6 +21,11 @@ This is a proposed starting point, not an implemented or finalized architecture.
 - Integrate with available REST APIs to find release information and, where supported, notify about new episodes on services such as Netflix, ADN, and HBO Max.
 - Keep provider-specific behavior isolated so unavailable APIs or changing service coverage do not compromise collection management.
 
+## Design documents
+
+- [Visual design](docs/visual-design.md) defines the required and optional presentation and interaction requirements.
+- [Backend features](docs/backend-features.md) defines the required integrations and optional backend capabilities.
+
 ## Getting started
 
 This repository currently contains project guidance only; application code and build configuration have not been generated yet.
