@@ -4,6 +4,9 @@ This document describes the backend capabilities of the media collection tracker
 
 ## Required
 
+### Localization (language)
+- The app is by default to be used in polish language, however since this is opensource github repository th english and polish localizaton is going to be needed.
+
 ### Connectivity to MAL (My Anime List) REST API
 
 - Connect to the MyAnimeList REST API using configured credentials and documented API limits.

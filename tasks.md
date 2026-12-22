@@ -8,6 +8,8 @@ Local source of truth; maintained by Manager using `.github/skills/project-task-
 
 - **T-001 — Record schema answers and deferred decisions** · Done · Next: none; unresolved product choices are tracked below.
   - History: Created — Ready [2026-12-18 21:17 UTC+01:00] → User answers documented; remaining choices split into planned tasks — Done [2026-12-18 22:20 UTC+01:00] → MAL field freshness clarified [2026-12-18 22:22 UTC+01:00]
+- **T-012 — Prototype the main screen** · Done · Next: user review; persistent application remains covered by T-008.
+  - History: Created — In progress; standalone prototype selected [2026-12-22 15:31 UTC+01:00] → Independently verified — Done [2026-12-22 15:54 UTC+01:00]
 
 ## Planned
 

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Media Collection Tracker — prototype</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="prototype-model.js"></script>
+  <script defer src="prototype.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <span class="eyebrow">MEDIA COLLECTION TRACKER</span>
+      <h1 data-i18n="appTitle">Moja kolekcja</h1>
+    </div>
+    <label class="language">
+      <span data-i18n="language">Język</span>
+      <select id="language">
+        <option value="pl">Polski</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+  </header>
+
+  <main>
+    <div class="notice" role="note" data-i18n="notice">Prototyp z przykładowymi danymi. Zmiany istnieją tylko w tej karcie i znikną po odświeżeniu. Brak bazy danych i połączenia z serwisami.</div>
+    <div class="intro">
+      <div>
+        <span class="eyebrow" data-i18n="workspace">PRZEGLĄD KOLEKCJI</span>
+        <h2 data-i18n="heading">Twoja lista</h2>
+        <p data-i18n="instructions">Przeciągnij tytuł między listami lub użyj opcji „Przenieś do”. Archiwizowanie jest zawsze ręczne.</p>
+      </div>
+    </div>
+
+    <form id="add-form" class="add-form">
+      <label><span data-i18n="newTitle">Nowy tytuł</span><input id="new-title" required maxlength="120" autocomplete="off"></label>
+      <label><span data-i18n="season">Sezon</span><input id="new-season" maxlength="60" placeholder="2026 · Wiosna"></label>
+      <button type="submit" data-i18n="add">Dodaj do niezdecydowanych</button>
+    </form>
+
+    <div id="lists" class="lists"></div>
+    <details class="archive-panel">
+      <summary><span data-i18n="archive">Archiwum (tylko ta sesja)</span> <span id="archive-count" class="count">0</span></summary>
+      <p data-i18n="archiveNote">Zarchiwizowane ręcznie pozycje można przywrócić. Widok i kontrole archiwum są jeszcze nieukończone.</p>
+      <div id="archived"></div>
+    </details>
+  </main>
+  <div id="announcement" class="sr-only" aria-live="polite"></div>
+</body>
+</html>

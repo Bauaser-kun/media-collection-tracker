@@ -28,9 +28,15 @@ This is a proposed starting point, not an implemented or finalized architecture.
 
 ## Getting started
 
-This repository currently contains project guidance only; application code and build configuration have not been generated yet.
+Open `index.html` directly in a modern browser to try the standalone main-screen prototype. No installation or server is required. It starts in Polish; use the header to switch to English.
 
-Before implementation, select a supported Java LTS version, Spring Boot version, database setup, and notification mechanism. Keep provider credentials out of source control and document any manual setup required for local development.
+The example entries are fictional and all changes are **in memory only**: refreshing or closing the tab resets them. Add a title to the undecided list, edit displayed fields, drag rows between sections or use the “Move to” selector, and manually archive or restore entries. Drop a row on an undecided season group to assign that season, including when moving between seasons. Moving either into or out of the untranslated list sets the decision to `TAK` (YES) and the group to `self`. The three numbered series columns are free-text placeholders until their meaning is defined. Archiving and choosing `4ep` are never automatic.
+
+This is not a Spring Boot application and has no database, saved data, real provider integration, synchronization, or release checks. The archive display is only a temporary way to inspect and restore archived prototype entries, not the planned archive screen. The edit popup and other unfinished design items are not implemented.
+
+To run the focused model tests, if Node.js is installed: `node --test tests/prototype-model.test.js`.
+
+Before building the planned backend, select a supported Java LTS version, Spring Boot version, database setup, and notification mechanism. Keep provider credentials out of source control and document any manual setup required for local development.
 
 ## Working with coding agents
 
