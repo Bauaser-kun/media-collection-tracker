@@ -21,6 +21,11 @@ This is a proposed starting point, not an implemented or finalized architecture.
 - Integrate with available REST APIs to find release information and, where supported, notify about new episodes on services such as Netflix, ADN, and HBO Max.
 - Keep provider-specific behavior isolated so unavailable APIs or changing service coverage do not compromise collection management.
 
+## Design documents
+
+- [Visual design](docs/visual-design.md) defines the required and optional presentation and interaction requirements.
+- [Backend features](docs/backend-features.md) defines the required integrations and optional backend capabilities.
+
 ## Getting started
 
 The initial Spring Boot application and isolated MyAnimeList seasonal-anime client are in place. The project targets Java 21 and Spring Boot 3.5.16; no database, persistence, UI, or startup fetch runner is included yet.
