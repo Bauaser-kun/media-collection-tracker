@@ -1,0 +1,267 @@
+name: Sync Shared Files to Main
+
+on:
+  push:
+    branches:
+      - '**'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    # Main already has its own changes; branch deletion has no source commit.
+    if: github.ref != 'refs/heads/main' && !github.event.deleted
+    runs-on: ubuntu-latest
+
+    steps:
+      # Start from trusted main, not a checkout of the pushed branch.
+      - name: Checkout main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Sync changed shared files
+        env:
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ZERO=0000000000000000000000000000000000000000
+          git fetch --no-tags origin main
+          git fetch --no-tags origin "$SHA"
+          if [[ "$BEFORE" == "$ZERO" ]]; then
+            # A new branch has no previous tip. Only sync its divergence.
+            BASE=$(git merge-base refs/remotes/origin/main "$SHA")
+          else
+            # Fail safely if the old tip is no longer available after a force push.
+            git fetch --no-tags origin "$BEFORE"
+            BASE=$BEFORE
+          fi
+
+          index_dir=$(mktemp -d)
+          trap 'rm -rf "$index_dir"' EXIT
+          export GIT_INDEX_FILE="$index_dir/index"
+
+          git diff --name-only --no-renames -z "$BASE" "$SHA" -- \
+            .github/copilot-instructions.md \
+            .github/agents \
+            .github/skills \
+            README.md tasks.md .gitignore \
+            docs \
+            src/main/resources/db/design/database-schema-draft.sql > "$index_dir/changed"
+          mapfile -d '' -t changed < "$index_dir/changed"
+
+          # A branch may have acquired a schema before this workflow was
+          # installed. Candidate companions can backfill missing main files,
+          # but are not changes to existing files.
+          companions=()
+          for file in "${changed[@]}"; do
+            if [[ "$file" == README.md || "$file" == docs/database-schema-draft.md ]]; then
+              for companion in docs/database-schema-draft.sql \
+                src/main/resources/db/design/database-schema-draft.sql; do
+                if git cat-file -e "$SHA:$companion" 2>/dev/null; then
+                  found=false
+                  for existing in "${changed[@]}"; do
+                    if [[ "$existing" == "$companion" ]]; then found=true; fi
+                  done
+                  if [[ "$found" == false ]]; then companions+=("$companion"); fi
+                fi
+              done
+              break
+            fi
+          done
+          if ((${#changed[@]} == 0)); then
+            echo "No shared files changed."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Each retry starts from the latest main. A normal push acts as a
+          # compare-and-swap, preventing unrelated concurrent work being lost.
+          for attempt in {1..5}; do
+            git fetch --no-tags origin main
+            parent=$(git rev-parse refs/remotes/origin/main)
+            git read-tree "$parent"
+
+            # The sync commit records the source's ancestry outside main and
+            # its merge bases with main. That evidence remains on main even
+            # after the source branch and its commits have been pruned.
+            git log --format='format:%H%x00%B%x00' "$parent" > "$index_dir/history"
+
+            # Recheck on every retry: another push may have created or
+            # explicitly deleted a companion since the previous attempt.
+            candidates=("${changed[@]}")
+            for companion in "${companions[@]}"; do
+              if git cat-file -e "$parent:$companion" 2>/dev/null; then
+                continue
+              fi
+              # A missing path that appeared on main before was deleted,
+              # whether by this workflow or by a direct main-branch push.
+              git log --first-parent --full-history -1 --format=%H "$parent" -- \
+                "$companion" > "$index_dir/path-history"
+              if [[ -s "$index_dir/path-history" ]]; then
+                echo "Not backfilling a SQL companion previously present on main."
+                continue
+              fi
+              path_hash=$(printf '%s' "$companion" | git hash-object --stdin)
+              deleted=false
+              # A sync can record an explicit deletion even when the path was
+              # never present on main (and therefore has no tree history).
+              # Only the latest sync marker for the path matters.
+              while IFS= read -r -d '' marker &&
+                IFS= read -r -d '' message; do
+                marker=${marker//$'\n'/}
+                seen_sha=
+                seen_path=false
+                while IFS= read -r line; do
+                  case "$line" in
+                    'Shared-Sync-Source: '*) seen_sha=${line#Shared-Sync-Source: } ;;
+                    "Shared-Sync-Path: $path_hash") seen_path=true ;;
+                  esac
+                done <<< "$message"
+                if [[ "$seen_path" != true || ! "$seen_sha" =~ ^[0-9a-f]{40}$ ||
+                  ! "$marker" =~ ^[0-9a-f]{40}$ ]]; then
+                  continue
+                fi
+                if ! git cat-file -e "$marker:$companion" 2>/dev/null; then
+                  deleted=true
+                fi
+                break
+              done < "$index_dir/history"
+              if [[ "$deleted" == false ]]; then
+                candidates+=("$companion")
+              else
+                echo "Not backfilling an explicitly deleted SQL companion."
+              fi
+            done
+
+            applicable=()
+            hashes=()
+            for file in "${candidates[@]}"; do
+              path_hash=$(printf '%s' "$file" | git hash-object --stdin)
+              stale=false
+              divergent=false
+              while IFS= read -r -d '' marker &&
+                IFS= read -r -d '' message; do
+                marker=${marker//$'\n'/}
+                seen_branch=
+                seen_sha=
+                seen_path=false
+                graph=false
+                source_ancestor=false
+                bases=()
+                while IFS= read -r line; do
+                  case "$line" in
+                    'Shared-Sync-Branch: '*) seen_branch=${line#Shared-Sync-Branch: } ;;
+                    'Shared-Sync-Source: '*) seen_sha=${line#Shared-Sync-Source: } ;;
+                    "Shared-Sync-Path: $path_hash") seen_path=true ;;
+                    'Shared-Sync-Graph: 1') graph=true ;;
+                    "Shared-Sync-Ancestor: $SHA") source_ancestor=true ;;
+                    'Shared-Sync-Base: '*) bases+=("${line#Shared-Sync-Base: }") ;;
+                  esac
+                done <<< "$message"
+                if [[ "$seen_path" != true || ! "$seen_sha" =~ ^[0-9a-f]{40}$ ||
+                  ! "$marker" =~ ^[0-9a-f]{40}$ ]]; then
+                  continue
+                fi
+                if [[ "$seen_sha" == "$SHA" ]]; then source_ancestor=true; fi
+                if [[ "$graph" == true ]]; then
+                  for base in "${bases[@]}"; do
+                    if [[ "$base" =~ ^[0-9a-f]{40}$ ]] &&
+                      git merge-base --is-ancestor "$SHA" "$base"; then
+                      source_ancestor=true
+                    fi
+                  done
+                elif git cat-file -e "$seen_sha^{commit}" 2>/dev/null &&
+                  git merge-base --is-ancestor "$SHA" "$seen_sha"; then
+                  # Older markers did not preserve the ancestry snapshot.
+                  source_ancestor=true
+                fi
+                if [[ "$source_ancestor" == true ]]; then
+                  stale=true
+                elif git merge-base --is-ancestor "$marker" "$SHA"; then
+                  # A branch recreated from main contains the sync commit,
+                  # even though it does not contain the old source commit.
+                  :
+                elif git cat-file -e "$seen_sha^{commit}" 2>/dev/null &&
+                  git merge-base --is-ancestor "$seen_sha" "$SHA"; then
+                  :
+                elif [[ "$seen_branch" == "$BRANCH" ]]; then
+                  divergent=true
+                fi
+              done < "$index_dir/history"
+              if [[ "$stale" == true ]]; then
+                echo "Skipping an already applied or superseded shared path."
+              elif [[ "$divergent" == true ]]; then
+                echo "Conflicting rewritten history on branch $BRANCH; refusing to overwrite." >&2
+                exit 1
+              else
+                applicable+=("$file")
+                hashes+=("$path_hash")
+              fi
+            done
+            if ((${#applicable[@]} == 0)); then
+              echo "All shared paths were already applied or superseded."
+              exit 0
+            fi
+
+            # Remove first so file/directory replacements within the changed
+            # set work without discarding unrelated paths from main.
+            for file in "${applicable[@]}"; do
+              git update-index --force-remove -- "$file"
+            done
+            for file in "${applicable[@]}"; do
+              entry=
+              IFS= read -r -d '' entry < <(
+                git --literal-pathspecs ls-tree -z "$SHA" -- "$file"
+              ) || true
+              if [[ -n "$entry" ]]; then
+                metadata=${entry%%$'\t'*}
+                path=${entry#*$'\t'}
+                read -r mode type object <<< "$metadata"
+                if [[ "$path" == "$file" && "$type" != tree ]]; then
+                  git update-index --add --cacheinfo "$mode,$object,$file"
+                fi
+              fi
+            done
+
+            tree=$(git write-tree)
+            # Even an unchanged tree needs a marker: otherwise a late older
+            # event could undo a newer event that happened to match main.
+            git rev-list "$SHA" --not "$parent" > "$index_dir/ancestors"
+            if git merge-base --all "$SHA" "$parent" > "$index_dir/bases"; then
+              :
+            else
+              status=$?
+              if ((status != 1)); then exit "$status"; fi
+            fi
+            {
+              printf 'chore: sync shared files from %s\n\n' "$BRANCH"
+              printf 'Shared-Sync-Branch: %s\nShared-Sync-Source: %s\n' "$BRANCH" "$SHA"
+              printf 'Shared-Sync-Graph: 1\n'
+              while IFS= read -r ancestor; do
+                printf 'Shared-Sync-Ancestor: %s\n' "$ancestor"
+              done < "$index_dir/ancestors"
+              while IFS= read -r base; do
+                printf 'Shared-Sync-Base: %s\n' "$base"
+              done < "$index_dir/bases"
+              for path_hash in "${hashes[@]}"; do
+                printf 'Shared-Sync-Path: %s\n' "$path_hash"
+              done
+            } > "$index_dir/message"
+            commit=$(git commit-tree "$tree" -p "$parent" < "$index_dir/message")
+            if git push origin "$commit:refs/heads/main"; then
+              echo "Shared files synchronized successfully."
+              exit 0
+            fi
+            echo "Push failed; retrying ($attempt/5)."
+          done
+          echo "Unable to synchronize files after 5 attempts."
+          exit 1
