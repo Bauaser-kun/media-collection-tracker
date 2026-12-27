@@ -72,4 +72,4 @@ For example, one entry could be a TV series, a remake, and a streaming original 
 - Final classification vocabulary and color behavior.
 - Future streaming-availability sources and their supported Poland coverage; do not assume that a service offers an appropriate API.
 
-See [database-schema-draft.sql](./database-schema-draft.sql) for the corresponding non-production PostgreSQL DDL sketch.
+See [database-schema-draft.sql](../src/main/resources/db/design/database-schema-draft.sql) for the corresponding non-production PostgreSQL DDL sketch.
