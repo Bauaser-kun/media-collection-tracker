@@ -35,12 +35,20 @@ The Maven wrapper uses the Maven version declared in `.mvn/wrapper/maven-wrapper
 
 ### MAL client configuration
 
-Obtain a MAL API client ID and set it in the environment. Do not put credentials in source files or commit them:
+Obtain a MAL API client ID. Spring Boot automatically loads an optional `.env` file in the repository root as properties, so you can put the following entry in that ignored local file:
+
+```properties
+MAL_CLIENT_ID=your-client-id
+```
+
+Alternatively, set the environment variable before launching the application:
 
 ```powershell
 $env:MAL_CLIENT_ID = "your-client-id"
 .\mvnw.cmd spring-boot:run
 ```
+
+When both are set, the environment variable takes precedence over the `.env` value. Do not put the client ID in tracked source files or commit it.
 
 The application fails at startup with a clear configuration error when `MAL_CLIENT_ID` is missing. The MAL adapter sends it in `X-MAL-CLIENT-ID`, uses bounded connection/read timeouts, and requests public seasonal anime data from the official API v2 endpoint. It resolves the calendar season in `Europe/Warsaw` and requests the explicit `/anime/season/{year}/{season}` path (not the website's changing `/anime/season` alias); for example, December 18, 2026 resolves to `2026/fall`. Pagination is followed using the documented `paging.next` signal while page offsets are advanced locally. Each retrieval is capped at 10 requests (up to 5,000 entries using MAL's 500-item page maximum); if MAL signals more data beyond that cap, retrieval fails visibly instead of returning a partial list.
 
