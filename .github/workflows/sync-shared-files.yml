@@ -53,6 +53,7 @@ jobs:
             .github/skills \
             README.md tasks.md .gitignore \
             docs \
+            .sample \
             src/main/resources/db/design/database-schema-draft.sql > "$index_dir/changed"
           mapfile -d '' -t changed < "$index_dir/changed"
 
