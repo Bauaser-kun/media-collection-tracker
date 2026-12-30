@@ -10,6 +10,7 @@ This document describes the application's visual design and user interactions. R
 - Specify title information, collection metadata, search, filters, sorting, and seasonal watch decisions.
 - Describe visible states for loading, synchronization progress, provider changes, and provider errors.
 - Document how manual edits and provider differences are presented without overwriting user changes.
+- When group is provided for the first time for the entry change entry size from 24points to 12 points
 
 ### Archive screen
 
@@ -35,3 +36,4 @@ This document describes the application's visual design and user interactions. R
 - Add keyboard shortcuts.
 - Add export, import, and backup dialogs.
 - Add a dedicated notification or activity panel.
+- language swithch

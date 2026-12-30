@@ -22,6 +22,8 @@ This document describes the backend capabilities of the media collection tracker
 - Keep searches isolated from automatic archive or collection changes.
 - Preserve source links and identifiers needed for later review.
 - Avoid assuming search behavior or site availability beyond capabilities confirmed from the provider.
+- Search for new releases of not archived series upon app start
+- Perform search by alternative titles - merge search results and remove duplicated entries
 
 ### Recognizing naming patterns
 
@@ -43,3 +45,6 @@ This document describes the backend capabilities of the media collection tracker
 - Add provenance and audit history for provider observations and manual edits.
 - Add configurable provider timeouts, retry limits, and rate-limit handling.
 - Add archive-wide, series-wide, and entry-wide manual check jobs.
+- Check for other release of selected title
+- Check if archived series relationship with other titles was modified
+- Highlight current watchilist entries that got new releases with accepted pattern for the entry
