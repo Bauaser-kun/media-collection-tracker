@@ -7,7 +7,7 @@ This document describes cross-cutting distribution and data-management capabilit
 ### Windows distribution package
 
 - Provide a Windows installer or an equivalent supported installation package.
-- Make credential setup explicit and allow the MAL client ID to be entered for the current user or for all users, as supported by the chosen installer.
+- Make credential setup explicit and allow the MAL client ID to be stored for the current user or for all users, as supported by the chosen installer.
 - Store credentials and environment configuration outside source control and outside the collection database.
 - Preserve the existing database and user configuration during application upgrades.
 - Document a clean-install, upgrade, and uninstall path.
