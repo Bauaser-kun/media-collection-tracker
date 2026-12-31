@@ -28,7 +28,7 @@ This is a proposed starting point, not an implemented or finalized architecture.
 
 ## Getting started
 
-The initial Spring Boot application and isolated MyAnimeList seasonal-anime client are in place. The project targets Java 21 and Spring Boot 3.5.16; no database, persistence, UI, or startup fetch runner is included yet.
+The initial Spring Boot application and isolated MyAnimeList seasonal-anime client are in place. The project targets Java 21 and Spring Boot 3.5.16; no database, collection persistence, UI, or startup fetch runner is included yet.
 
 ### Build and test
 
@@ -58,6 +58,12 @@ When both are set, the environment variable takes precedence over the `.env` val
 The application fails at startup with a clear configuration error when `MAL_CLIENT_ID` is missing. The MAL adapter sends it in `X-MAL-CLIENT-ID`, uses bounded connection/read timeouts, and requests public seasonal anime data from the official API v2 endpoint. It resolves the calendar season in `Europe/Warsaw` and requests the explicit `/anime/season/{year}/{season}` path (not the website's changing `/anime/season` alias); for example, December 18, 2026 resolves to `2026/fall`. Pagination is followed using the documented `paging.next` signal while page offsets are advanced locally. Each retrieval is capped at 10 requests (up to 5,000 entries using MAL's 500-item page maximum); if MAL signals more data beyond that cap, retrieval fails visibly instead of returning a partial list.
 
 MAL API availability, client-ID requirements, and data usage are subject to [MAL's API documentation](https://myanimelist.net/apiconfig/references/api/v2) and [Terms of Use](https://myanimelist.net/about/terms_of_use). This integration is intended for the project's personal, noncommercial use. It does not scrape MAL HTML. No live MAL requests are made by tests.
+
+### Interim seasonal snapshot
+
+The application service `SeasonalAnimeSnapshotService.fetchAndSaveCurrentSeason()` fetches the current season through the validated MAL client and saves a JSON snapshot containing the season, capture time, and anime data. This is an interim local snapshot only: it does **not** import entries into, or change, any current-season collection. Nothing invokes it automatically at startup, and no UI or database persistence is included.
+
+By default, the snapshot is written to `${user.home}/.media-collection-tracker/mal/current-season.json`, outside the repository and tracked source resources. Override the destination with the `SEASONAL_SNAPSHOT_PATH` environment variable or the `seasonal.snapshot.path` application property. The file is written to a temporary file and atomically replaced; if atomic replacement is unavailable, the write fails visibly rather than risking a partial snapshot.
 
 ## UI draft - demo only
 Open `index.html` directly in a modern browser to try the standalone main-screen prototype. No installation or server is required. It starts in Polish; use the header to switch to English.
