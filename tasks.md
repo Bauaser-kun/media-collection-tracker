@@ -9,6 +9,8 @@ Local source of truth; maintained by Manager using `.github/skills/project-task-
 
 ## Active
 
+- **T-013 — Synchronize shared files to main and relocate schema draft** · Done · Next: user review.
+  - History: Created — In progress [2026-12-27 19:01 UTC+01:00] → Independent local verification passed — Done [2026-12-27 19:59 UTC+01:00]
 - **T-001 — Record schema answers and deferred decisions** · Done · Next: none; unresolved product choices are tracked below.
   - History: Created — Ready [2026-12-18 21:17 UTC+01:00] → User answers documented; remaining choices split into planned tasks — Done [2026-12-18 22:20 UTC+01:00] → MAL field freshness clarified [2026-12-18 22:22 UTC+01:00]
 - **T-009 — Add background MAL current-list synchronization** · In progress · Subtasks created: S-009/001–S-009/005 · Next: complete persistence, reconciliation, and bounded startup sync.

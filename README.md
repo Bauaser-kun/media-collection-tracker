@@ -28,6 +28,8 @@ This is a proposed starting point, not an implemented or finalized architecture.
 
 ## Getting started
 
+Open `index.html` directly in a modern browser to try the standalone main-screen prototype. No installation or server is required. It starts in Polish; use the header to switch to English.
+
 The initial Spring Boot application and isolated MyAnimeList seasonal-anime client are in place. The project targets Java 21 and Spring Boot 3.5.16; no database, collection persistence, UI, or startup fetch runner is included yet.
 
 ### Build and test
