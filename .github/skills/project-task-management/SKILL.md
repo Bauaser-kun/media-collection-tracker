@@ -27,6 +27,15 @@ Use this skill as Manager to create, prioritize, update, and review project task
 - Keep history compact: one short line per change, with status transitions expressed as `In progress → Done`. Do not duplicate long descriptions in the history.
 - Never overwrite or delete the ledger as a way to simplify it. User-approved completed tasks may be moved to its completed section; preserve their IDs and history.
 
+## Long task histories and subtasks
+
+- When a task has more than three recorded modifications after its creation, split its distinct work milestones into numbered subtasks to keep the parent history concise. Count substantive status, scope, and verification changes; do not count the original creation event.
+- Use stable child IDs in the form `S-<parent task number>/<three-digit sequence>` (for example, `S-009/001`). Preserve existing IDs and subtask details when organizing the ledger.
+- Move the detailed dated history to the relevant subtasks without losing or inventing events. Keep the parent's creation/status history and mark it `Subtasks created: <IDs>`; date that notice. When the child list changes, update that notice in place instead of adding another parent history event.
+- Add future progress and timestamps to the relevant subtask. Do not append routine subtask updates to the parent history. Keep the parent task's current status and next step accurate.
+- A subtask must have an actionable title, status, next step or outcome, and timestamped history. Only create children for distinct work already evidenced in the parent task; do not invent scope to reach a desired count.
+- A subtask may be marked as Done or Completed independently of its parent. The parent task is not automatically Done or Completed when its children are; it must be updated separately with its own timestamped history.
+
 ## Keep the project relevant
 
 - Review active tasks when the user requests project work and after a task is Done or blocked. Update stale next steps when new decisions supersede them, recording why and when.
