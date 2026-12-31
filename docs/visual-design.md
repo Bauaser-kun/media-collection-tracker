@@ -11,6 +11,11 @@ This document describes the application's visual design and user interactions. R
 - Describe visible states for loading, synchronization progress, provider changes, and provider errors.
 - Document how manual edits and provider differences are presented without overwriting user changes.
 - When a media group is assigned to an entry for the first time, reduce the entry text size from 24 pt to 12 pt as part of the planned compact layout.
+- button for showing list to be verified (TV continuing serise not found in archive)
+
+
+### To be verified list
+- allows to archived series with decision
 
 ### Archive screen
 
