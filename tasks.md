@@ -13,12 +13,11 @@ Local source of truth; maintained by Manager using `.github/skills/project-task-
   - History: Created — Ready [2026-12-18 21:17 UTC+01:00] → User answers documented; remaining choices split into planned tasks — Done [2026-12-18 22:20 UTC+01:00] → MAL field freshness clarified [2026-12-18 22:22 UTC+01:00]
 - **T-009 — Add background MAL current-list synchronization** · In progress · Subtasks created: S-009/001–S-009/005 · Next: complete persistence, reconciliation, and bounded startup sync.
   - History: Created — Planned [2026-12-18 22:20 UTC+01:00] → In progress [2026-12-18 22:39 UTC+01:00] → Subtasks S-009/001–S-009/005 created; detailed work history moved to subtasks [2026-12-31 13:22 UTC+01:00]
-
   - **S-009/002 — Verify duplicate prevention when MAL changes a series' season** · Planned · Next: ensure reassigned series are not imported twice.
     - History: Existing edge-case item recorded under T-009 [2026-12-31 13:22 UTC+01:00]
-
   - **S-009/005 — Persist and reconcile current entries; trigger bounded startup sync** · Planned · Next: implement persistence and reconciliation before startup synchronization.
     - History: Created from T-009 remaining scope [2026-12-31 13:22 UTC+01:00]
+  - **S-009/006 - filter pulled json into categories (TV, Continue, OVA, movie, special** - Planned
 - **T-012 — Prototype the main screen** · Done · Next: user review; persistent application remains covered by T-008.
   - History: Created — In progress; standalone prototype selected [2026-12-22 15:31 UTC+01:00] → Independently verified — Done [2026-12-22 15:54 UTC+01:00]
 
