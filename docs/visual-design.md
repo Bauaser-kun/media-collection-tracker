@@ -13,7 +13,16 @@ This document describes the application's visual design and user interactions. R
 - Contains a table with columns `title`, `1`, `2`,`3`, `decision` and `group`  button to archive series <-- Entries to this section will be moved manually from other sections
 - List for non-series entry containing columns `title`, `decision` and `group` button to archive entry <-- Entries to this secrion will be moved manualy from other sections
 - List of undecided entries ny season, contains only title field for now.
+- Define the layout and hierarchy of the current/watchlist view.
+- Specify title information, collection metadata, search, filters, sorting, and seasonal watch decisions.
+- Describe visible states for loading, synchronization progress, provider changes, and provider errors.
+- Document how manual edits and provider differences are presented without overwriting user changes.
+- When a media group is assigned to an entry for the first time, reduce the entry text size from 24 pt to 12 pt as part of the planned compact layout.
+- button for showing list to be verified (TV continuing serise not found in archive)
 
+
+### To be verified list
+- allows to archived series with decision
 
 ### Archive screen
 
@@ -39,3 +48,4 @@ This document describes the application's visual design and user interactions. R
 - Add keyboard shortcuts.
 - Add export, import, and backup dialogs.
 - Add a dedicated notification or activity panel.
+- Add a language switch for supported UI languages.

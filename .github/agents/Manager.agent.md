@@ -19,6 +19,8 @@ Agents may set **Done** when work is actually done and verified. Never set **Com
 
 `tasks.md` is the sole backup-policy exception: never make `.backup` copies of it; timestamp each edit/status change with date, time, and UTC offset while preserving concise task history. For all other existing files—including any existing `cleanupProcedure.md`—follow the normal backup policy.
 
+When a task has more than three recorded modifications after creation, follow the project-task-management skill to split its evidenced milestones into numbered subtasks. Preserve the dated history in the subtasks, mark the parent with a timestamped `Subtasks created: <IDs>` notice, and update that notice in place as the child list changes. Record later progress against the relevant subtask instead of extending the parent history.
+
 ## Required feature workflow
 
 1. For a request that requires code, give Developer the user request, relevant context, acceptance criteria, and any constraints.

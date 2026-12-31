@@ -1,4 +1,4 @@
-# Database schema draft
+# Database Schema Draft
 
 This design draft incorporates the user's answers about chronology, storage, seasons, data sources, and check triggers. It is not a production migration. Keep unresolved choices marked as planned in [the task ledger](../tasks.md).
 
@@ -11,7 +11,7 @@ The running application must work without AI. Agents may help develop the softwa
 - `Chronologia 1` is an integer identifying a continuity within a series, not an episode order. Each entry belongs to exactly one continuity. If a title seems to fit multiple continuities, the user will choose, duplicate it manually, or decide the overall continuity.
 - `Chronologia 2` is an exact decimal position within that continuity. A decimal value sorts immediately before the whole-number episode it predates (for example, `85.2` before `86`). The user decides placement for overlapping stories.
 - Typed relationships (sequel, prequel, spin-off, remake, etc.) are separate from continuity and position.
-- `Mam` and `Z` counts are per entry. Store one preferred/vital copy or storage description; put secondary storage details in its comment.
+- The `Mam` and `Z` values are separate counts per entry. Store one preferred or vital copy and one storage description; put secondary storage details in the entry comment.
 - Seasonal keys use year plus one of `WINTER`, `SPRING`, `SUMMER`, `FALL`, covering January–March, April–June, July–September, and October–December.
 - Seasonal decision values are exactly `TAK`, `NIE`, `4ep`, or blank. `4ep` is never set automatically. When adding a related entry, the app may premark `TAK`/`NIE` from archive data under rules to be finalized; absent or contradictory matches default to blank.
 - Current/watchlist shows current-season entries plus unwatched/undecided entries from previous seasons. Entries spanning multiple seasons remain visible until the user changes their status. Nothing is automatically archived; archive is a deliberate user action.

@@ -43,6 +43,7 @@ Initially, MyAnimeList (MAL) and user edits are the metadata sources. A current/
 - Keep tasks concise and actionable. Use the local ledger as the source of truth; do not require Jira, Trello, or another online service.
 - Agents may mark work **Done** when their implementation and verification are complete. **Completed** is reserved for explicit user approval; never infer approval from a successful test, silence, or a request to implement.
 - Record every task change in that task's short history with a date and time including UTC offset. Preserve history when changing status or moving a user-approved task to the completed section.
+- When a task has more than three recorded modifications after creation, split its distinct, evidenced milestones into numbered subtasks and move detailed dated events to those subtasks. Keep the parent concise with a timestamped `Subtasks created: <IDs>` notice; update that notice in place when the child list changes, and record future progress on the relevant subtask.
 - `tasks.md` is the only file exempt from the backup-before-edit rule: do not create backups of it. Timestamp every change to it instead. Keep task history in the file; user-approved completed tasks may be moved to its completed section without a backup.
 
 ## File backup policy
