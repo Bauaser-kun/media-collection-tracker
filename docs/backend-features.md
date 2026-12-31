@@ -4,9 +4,9 @@ This document describes the backend capabilities of the media collection tracker
 
 ## Required
 
-### Connectivity to MAL (My Anime List) REST API
+### Connectivity to MAL (MyAnimeList) REST API
 
-- Connect to the MyAnimeList REST API using configured credentials and documented API limits.
+- Connect to the MyAnimeList REST API using the configured client ID and documented API limits.
 - Synchronize the current/watchlist in the background during application startup.
 - Add newly discovered entries to the current/watchlist only.
 - Record provider observations separately from manual collection changes.
@@ -22,6 +22,8 @@ This document describes the backend capabilities of the media collection tracker
 - Keep searches isolated from automatic archive or collection changes.
 - Preserve source links and identifiers needed for later review.
 - Avoid assuming search behavior or site availability beyond capabilities confirmed from the provider.
+- Search for new releases of current/watchlist entries during application startup without adding provider results to the collection automatically.
+- Search by alternative titles, merge overlapping results, and remove duplicate entries.
 
 ### Recognizing naming patterns
 
@@ -43,3 +45,6 @@ This document describes the backend capabilities of the media collection tracker
 - Add provenance and audit history for provider observations and manual edits.
 - Add configurable provider timeouts, retry limits, and rate-limit handling.
 - Add archive-wide, series-wide, and entry-wide manual check jobs.
+- Check for additional releases of a selected title.
+- Check whether relationships for an archived series have changed.
+- Highlight current/watchlist entries that received new releases matching their accepted naming pattern.

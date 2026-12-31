@@ -10,6 +10,7 @@ This document describes the application's visual design and user interactions. R
 - Specify title information, collection metadata, search, filters, sorting, and seasonal watch decisions.
 - Describe visible states for loading, synchronization progress, provider changes, and provider errors.
 - Document how manual edits and provider differences are presented without overwriting user changes.
+- When a media group is assigned to an entry for the first time, reduce the entry text size from 24 pt to 12 pt as part of the planned compact layout.
 
 ### Archive screen
 
@@ -35,3 +36,4 @@ This document describes the application's visual design and user interactions. R
 - Add keyboard shortcuts.
 - Add export, import, and backup dialogs.
 - Add a dedicated notification or activity panel.
+- Add a language switch for supported UI languages.
